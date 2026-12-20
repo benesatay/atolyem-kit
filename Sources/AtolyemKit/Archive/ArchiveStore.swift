@@ -32,6 +32,17 @@ public final class ArchiveStore: @unchecked Sendable {
         }
     }
 
+    /// Kurulu arşive dokunmaz, yalnız boş klasörde `projects/`'i kurar ve `true` döner; kullanıcının dolu bir klasörü
+    /// yanlışlıkla seçmesi onu arşive çevirmez.
+    public static func prepare(root: String) throws -> Bool {
+        let root = ArchiveFiles.resolve((root as NSString).expandingTildeInPath)
+        if ArchiveFiles.isDirectory(root + "/projects") { return false }
+        let entries = (try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []
+        guard entries.allSatisfy({ $0.hasPrefix(".") }) else { throw ArchiveError("Boş bir klasör ya da mevcut bir arşiv seçin.") }
+        try FileManager.default.createDirectory(atPath: root + "/projects", withIntermediateDirectories: true)
+        return true
+    }
+
     // MARK: - Ortak
 
     func locked<T>(_ body: () throws -> T) rethrows -> T {
