@@ -1,0 +1,8 @@
+# Test fixtures that check input validation; none of them is a real address, account or device.
+email ^b@public-cdn\.bblmw\.com$  # URL userinfo rejection test for the cover image filter
+email ^user@makerworld\.com$  # URL userinfo rejection test for MakerWorld links
+private-ip ^10\.0\.0\.1$  # FTPS test: PASV address that must be ignored
+private-ip ^192\.168\.1\.3$  # printer address validation test, documentation-style example
+private-ip ^10\.0\.0\.7$  # printer address validation test, documentation-style example
+serial ^0309ABC12345678$  # made-up serial for the validation test
+zip Tests/Fixtures/(corrupt|encrypted)\.3mf$  # deliberately broken and encrypted fixtures for the 3MF validator
