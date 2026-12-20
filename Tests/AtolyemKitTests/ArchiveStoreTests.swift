@@ -86,6 +86,21 @@ final class ArchiveStoreTests: XCTestCase {
         assertUserError("Arşiv kökü projects klasörünü içermeli.") { _ = try ArchiveStore(root: root.appendingPathComponent("projects/test/references").path) }
     }
 
+    func testPrepareCreatesArchiveOnlyInEmptyFolder() throws {
+        let empty = root.appendingPathComponent("yeni")
+        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+        try Data().write(to: empty.appendingPathComponent(".DS_Store"))
+        XCTAssertTrue(try ArchiveStore.prepare(root: empty.path))
+        XCTAssertNoThrow(try ArchiveStore(root: empty.path))
+        XCTAssertFalse(try ArchiveStore.prepare(root: empty.path), "kurulu arşive dokunulmaz")
+        XCTAssertFalse(try ArchiveStore.prepare(root: root.path))
+        let missing = root.appendingPathComponent("olmayan/arsiv")
+        XCTAssertTrue(try ArchiveStore.prepare(root: missing.path))
+        let full = root.appendingPathComponent("projects/test")
+        assertUserError("Boş bir klasör ya da mevcut bir arşiv seçin.") { _ = try ArchiveStore.prepare(root: full.path) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: full.appendingPathComponent("projects").path), "dolu klasör arşive çevrilmez")
+    }
+
     func testVersioningAndTamper() throws {
         let version = try version(), b = try self.version()
         XCTAssertEqual([version.number, b.number], [1, 2])
