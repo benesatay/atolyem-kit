@@ -1,6 +1,6 @@
 import Foundation
 
-/// Bir projeden ürün ya da takım üretme işi (`users/{uid}/builds`): basılması gereken tablalar ve işin genel değerlendirmesi.
+/// Bir projeden ürün ya da takım üretme işi (kayıt dosyasının `builds` koleksiyonu): basılması gereken tablalar ve işin genel değerlendirmesi.
 /// Denemeler işin kimliğini taşıyan baskı kayıtlarıdır (`PrintJob.build_id`); ilerleme onlardan `BuildRules` ile hesaplanır.
 public struct PrintBuild: Codable, Equatable, Identifiable, Sendable {
     public let id: String
@@ -38,7 +38,7 @@ public struct PrintBuild: Codable, Equatable, Identifiable, Sendable {
     public func plate(_ number: Int) -> BuildPlate? { plates.first { $0.number == number } }
 }
 
-/// İşin bir tablası: numarası, kaynaktaki adı ve parça listesinin özeti. Parça adları buluta gitmez, yalnız özeti gider.
+/// İşin bir tablası: numarası, kaynaktaki adı ve parça listesinin özeti. Parça adları kayda girmez, yalnız özeti girer.
 public struct BuildPlate: Codable, Equatable, Identifiable, Sendable {
     public let number: Int
     public internal(set) var name: String

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Yerel arşiv: `projects/` ve makine durumunu tutan `.atolyem/machine.json`. Kayıtlar buluttadır; arşiv onları parametre alır,
+/// Yerel arşiv: `projects/` ve makine durumunu tutan `.atolyem/machine.json`. Kayıtlar uygulamanın kayıt dosyasındadır; arşiv onları parametre alır,
 /// yazılacak kaydı döndürür. Ağ, gizli bilgi ve yazıcı komutu yoktur; her genel işlem `lock` altında sırayla çalışır.
 public final class ArchiveStore: @unchecked Sendable {
     public let root: String
@@ -8,7 +8,7 @@ public final class ArchiveStore: @unchecked Sendable {
     let privatePath: String
     let statePath: String
     let lock = NSRecursiveLock()
-    /// Makineye özel durum; anahtarlar `ArchiveStore+Jobs` ve `+Preparation`'dadır, buluta gitmez.
+    /// Makineye özel durum; anahtarlar `ArchiveStore+Jobs` ve `+Preparation`'dadır, kayıt dosyasına girmez.
     var state: [String: String]
     private var transactionDepth = 0
     /// Sürüm kimliğine göre `version.json` dizini; ilk kullanımda klasörlerden kurulur, sürüm klasörlerini yalnız uygulama ekler.
@@ -87,7 +87,7 @@ public final class ArchiveStore: @unchecked Sendable {
 
     // MARK: - Projeler
 
-    /// Arşivde klasörü ve manifesti duran projeler; listenin kaynağı buluttur, bu yalnız klasör denetimi içindir.
+    /// Arşivde klasörü ve manifesti duran projeler; listenin kaynağı kayıt dosyasıdır, bu yalnız klasör denetimi içindir.
     public func projects() throws -> [Project] {
         try locked {
             let manifests = (FileManager.default.enumerator(atPath: projectsPath)?.allObjects as? [String] ?? [])
@@ -126,7 +126,7 @@ public final class ArchiveStore: @unchecked Sendable {
             guard !FileManager.default.fileExists(atPath: path) else { throw ArchiveError("Bu proje kimliği zaten kullanılıyor.") }
             try ArchiveFiles.makeDirectory(path)
             for name in ["references", "work", "diagnostics", "outputs"] { try ArchiveFiles.makeDirectory(path + "/" + name) }
-            // Adın tek kaynağı bulut kaydıdır; manifest yalnız klasörü proje olarak işaretler.
+            // Adın tek kaynağı proje kaydıdır; manifest yalnız klasörü proje olarak işaretler.
             let manifest = "schema_version: 1\nid: \(id)\nstatus: prototype\nprinter: Bambu Lab A1\n"
             try manifest.write(toFile: path + "/manifest.yaml", atomically: false, encoding: .utf8)
             return Project(id: id, name: title, status: "prototype")
@@ -146,7 +146,7 @@ public final class ArchiveStore: @unchecked Sendable {
     }
 
     /// `modelPath` yoksa dilimlenmiş dosya iki rolü de taşır: `path` ve `sliced` aynı kopyayı gösterir, Studio onu proje olarak da açar.
-    /// Numara projenin klasöründeki sürümlerden çıkar; dönen kayıt buluta yazılmalıdır.
+    /// Numara projenin klasöründeki sürümlerden çıkar; dönen kayıt uygulamanın kayıt dosyasına yazılmalıdır.
     func addVersion(project: String, variant: String, modelPath: String?, slicedPath: String, source: String, note: String) throws -> ArchiveVersion {
         guard ArchiveFiles.fullMatch("[a-z0-9][a-z0-9_]{0,63}", variant) != nil else {
             throw ArchiveError("Varyant adı küçük ASCII harf, rakam ve alt çizgiden oluşmalı.")

@@ -29,7 +29,7 @@ public struct Filament: Decodable, Equatable, Identifiable, Sendable {
     /// Yeni makaranın varsayılan kalanı: 1 kg'lık makaranın net ağırlığı.
     public static let netGrams: Double = 1000
 
-    /// Arşivin kendi eklediği makaralarla aynı biçimde yeni kimlik; bulutta oluşturulan makara bununla eklenir.
+    /// Arşivin kendi eklediği makaralarla aynı biçimde yeni kimlik; uygulamada oluşturulan makara kayıt dosyasına bununla eklenir.
     public static func newID() -> String { ArchiveFiles.uuidHex() }
 
     /// Oluşturma zamanı dışındaki bütün alanlar aynı mı.

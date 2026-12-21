@@ -38,7 +38,7 @@ public struct SliceSettings: Codable, Equatable, Sendable {
         case layerHeight, wallLoops, infillPercent, support, brim, seamSlope, avoidCrossingWalls
     }
 
-    /// Dikiş ayarları eklenmeden önce yazılmış bulut kayıtlarında iki alan yoktur; varsayılanla okunur.
+    /// Dikiş ayarları eklenmeden önce yazılmış kayıtlarda iki alan yoktur; varsayılanla okunur.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         layerHeight = try container.decode(Double.self, forKey: .layerHeight)

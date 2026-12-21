@@ -1,6 +1,6 @@
 import Foundation
 
-/// Bir baskının bulut kaydı (`users/{uid}/jobs`). Yazıcının seri numarası, iş anahtarı ve dosya adı makinede kalır, kayda girmez.
+/// Bir baskının kaydı (kayıt dosyasının `jobs` koleksiyonu). Yazıcının seri numarası, iş anahtarı ve dosya adı makinede kalır, kayda girmez.
 /// Hazırlık kaydında (`prepared`) ve gönderim rezervasyonunda (`sent`) baskı henüz gözlenmemiştir.
 public struct PrintJob: Codable, Equatable, Identifiable, Sendable {
     public let id: String

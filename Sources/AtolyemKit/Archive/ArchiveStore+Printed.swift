@@ -14,7 +14,7 @@ extension ArchiveStore {
     }
 
     /// İndirilen dosyayı sürüm yapıp işi `printer_file` kanıtıyla bağlar; aynı dosya `versions`'taki önceki sürümü kullanır, yeni
-    /// sürüm ve proje buluta yazılmalıdır. `name` SD karttaki yoldur (not ve yedek proje adı); `file` her durumda silinir.
+    /// sürüm ve proje kayıt dosyasına yazılmalıdır. `name` SD karttaki yoldur (not ve yedek proje adı); `file` her durumda silinir.
     public func archivePrinted(job: PrintJob, file: String, name: String, versions: [ArchiveVersion]) throws -> PrintedVersion? {
         defer { unlink(file) }
         guard ArchiveFiles.isInside(ArchiveFiles.resolve(file), privatePath) else { throw ArchiveError("Güvenli olmayan geçici dosya.") }
@@ -40,8 +40,8 @@ extension ArchiveStore {
         }
     }
 
-    /// MakerWorld bağlantısı sürüme girer; aynı modelin (`design`) sonraki baskıları onu kendiliğinden alır. Dönen sürüm buluta
-    /// yazılmalıdır; bağlantı boşsa `nil`.
+    /// MakerWorld bağlantısı sürüme girer; aynı modelin (`design`) sonraki baskıları onu kendiliğinden alır. Dönen sürüm kayıt
+    /// dosyasına yazılmalıdır; bağlantı boşsa `nil`.
     public func setSource(_ version: ArchiveVersion, url: String) throws -> ArchiveVersion? {
         try Self.validateSource(url)
         guard !url.isEmpty else { return nil }
@@ -79,7 +79,7 @@ extension ArchiveStore {
 public struct PrintedVersion: Equatable, Sendable {
     public internal(set) var job: PrintJob
     public let version: ArchiveVersion
-    /// Sürüm bu dosyayla açıldı; buluta yazılmalıdır.
+    /// Sürüm bu dosyayla açıldı; kayıt dosyasına yazılmalıdır.
     public var isNew = false
     public var project: Project?
 }

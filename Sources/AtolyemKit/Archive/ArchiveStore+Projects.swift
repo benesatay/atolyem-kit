@@ -1,6 +1,6 @@
 import Foundation
 
-/// Projenin ilk sürümüyle açılması ve sürümsüz projenin silinmesi; değişen kayıt buluta yazılmalı ya da buluttan silinmelidir.
+/// Projenin ilk sürümüyle açılması ve sürümsüz projenin silinmesi; değişen kayıt uygulamanın kayıt dosyasına yazılmalı ya da oradan silinmelidir.
 // İş kuralı: docs/memory-bank/print-builds.md (PB-09).
 extension ArchiveStore {
     /// Yeni projeyi ilk sürümüyle açar; `firstVersion` hata atarsa klasör geri alınır, arşivde sürümsüz proje kalmaz.
@@ -27,7 +27,7 @@ extension ArchiveStore {
         }
     }
 
-    /// Bulut kaydı başka cihazdan silinen boş projenin klasörünü kaldırır; dosya taşıyan klasöre dokunmaz. Silinen kimlikler döner.
+    /// Kaydı listeden düşen boş projenin klasörünü kaldırır; dosya taşıyan klasöre dokunmaz. Silinen kimlikler döner.
     public func removeUnlistedEmptyProjects(listed: Set<String>) throws -> [String] {
         try locked {
             var removed: [String] = []

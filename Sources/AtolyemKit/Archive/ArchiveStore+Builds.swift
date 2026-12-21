@@ -1,6 +1,6 @@
 import Foundation
 
-/// Baskıların işe (`PrintBuild`) ve işin tablasına bağlanması; tablalar sürümün dosyalarından okunur. Dönen kayıtlar buluta yazılmalıdır.
+/// Baskıların işe (`PrintBuild`) ve işin tablasına bağlanması; tablalar sürümün dosyalarından okunur. Dönen kayıtlar kayıt dosyasına yazılmalıdır.
 // İş kuralı: docs/memory-bank/print-builds.md (PB-01…PB-05).
 extension ArchiveStore {
     /// Baskıyı işe ve parçalarıyla bulunan tablasına bağlar; kaynak planı işe katılır (PB-01…PB-03).
@@ -53,7 +53,7 @@ extension ArchiveStore {
         return (builds.filter { changedBuilds.contains($0.id) }, jobs.filter { changedJobs.contains($0.id) })
     }
 
-    /// Hiç basılmamış sürümü dosyalarıyla siler. Dönen hazırlık kayıtları ve sürüm buluttan silinmelidir.
+    /// Hiç basılmamış sürümü dosyalarıyla siler. Dönen hazırlık kayıtları ve sürüm kayıt dosyasından silinmelidir.
     public func removeVersion(_ version: ArchiveVersion, jobs: [PrintJob]) throws -> [String] {
         guard !jobs.contains(where: { $0.version_id == version.id && !$0.isPrepared }) else {
             throw ArchiveError("Basılmış ya da gönderilmiş sürüm silinmez.")
@@ -66,7 +66,7 @@ extension ArchiveStore {
         }
     }
 
-    /// Bulut kaydı güvenilmez girdidir: silinecek klasör yalnız `projects/<proje yolu>/outputs/atolyem/<varyant>_vNN` olabilir ve
+    /// Sürüm kaydı güvenilmez girdidir: silinecek klasör yalnız `projects/<proje yolu>/outputs/atolyem/<varyant>_vNN` olabilir ve
     /// içindeki `version.json` aynı sürüm kimliğini taşımalıdır; klasör yoksa (dosyaları silinmiş kayıt) silinecek bir şey yoktur.
     func deletableDirectory(of version: ArchiveVersion) throws -> String {
         // Proje kimliği iç içe projede `ust/alt` biçimindedir (`projects()` klasör yolunu kimlik yapar); varyant tek bileşendir.
@@ -88,7 +88,7 @@ extension ArchiveStore {
     }
 
     /// Sürüm projenin bu varyantındaki tek nihai sürüm olur; işin beğenisinden ayrıdır. Değişen sürümler ve MakerWorld modelinin
-    /// `printed` geri bildirimi (sürümün son biten baskısıyla) buluta yazılmalıdır.
+    /// `printed` geri bildirimi (sürümün son biten baskısıyla) kayıt dosyasına yazılmalıdır.
     public func setFinal(_ version: ArchiveVersion, versions: [ArchiveVersion], jobs: [PrintJob]) throws -> (versions: [ArchiveVersion], feedback: CatalogFeedback?) {
         guard let printed = jobs.filter({ $0.version_id == version.id && $0.state == "FINISH" }).max(by: { ($0.ended ?? "", $0.id) < ($1.ended ?? "", $1.id) }) else {
             throw ArchiveError("Nihai sürüm yalnız basılıp biten sürümden seçilir.")

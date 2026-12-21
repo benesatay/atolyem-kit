@@ -1,6 +1,6 @@
 import Foundation
 
-/// Sürüm klasörünün `version.json`'ından okunan dosyalar ve SHA-256 özetleri. Makinede kalır, buluta gitmez.
+/// Sürüm klasörünün `version.json`'ından okunan dosyalar ve SHA-256 özetleri. Makinede kalır, kayıt dosyasına girmez.
 public struct VersionFiles: Decodable, Equatable, Sendable {
     public let id: String
     public let path: String
