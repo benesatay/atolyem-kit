@@ -17,14 +17,17 @@ public struct ArchiveVersion: Codable, Equatable, Identifiable, Sendable {
     public internal(set) var design: String
     /// Hazırlıkla oluşan sürümün reçetesi; gönderimde plakanın makaraları bundan denetlenir.
     public internal(set) var recipe: PreparationRecipe?
+    /// Kullanıcının Sakla işareti; yerini yeni baskı alsa da sürüm silinmez (`RetentionRules`).
+    public internal(set) var keep: Bool
 
     public init(id: String, project: String, variant: String, number: Int, source: String = "", note: String = "", created: String, final: Bool = false,
-                design: String = "", recipe: PreparationRecipe? = nil) {
+                design: String = "", recipe: PreparationRecipe? = nil, keep: Bool = false) {
         self.id = id; self.project = project; self.variant = variant; self.number = number
         self.source = source; self.note = note; self.created = created; self.final = final; self.design = design; self.recipe = recipe
+        self.keep = keep
     }
 
-    private enum CodingKeys: String, CodingKey { case id, project, variant, number, source, note, created, final, design, recipe }
+    private enum CodingKeys: String, CodingKey { case id, project, variant, number, source, note, created, final, design, recipe, keep }
 
     /// Eşitlemenin yazdığı özet belgelerde kaynak ve not, şema 10 öncesi kayıtlarda model kimliği ve reçete yoktu.
     public init(from decoder: Decoder) throws {
@@ -33,7 +36,8 @@ public struct ArchiveVersion: Codable, Equatable, Identifiable, Sendable {
                   variant: try c.decode(String.self, forKey: .variant), number: try c.decode(Int.self, forKey: .number),
                   source: try c.decodeIfPresent(String.self, forKey: .source) ?? "", note: try c.decodeIfPresent(String.self, forKey: .note) ?? "",
                   created: try c.decode(String.self, forKey: .created), final: try c.decodeIfPresent(Bool.self, forKey: .final) ?? false,
-                  design: try c.decodeIfPresent(String.self, forKey: .design) ?? "", recipe: try c.decodeIfPresent(PreparationRecipe.self, forKey: .recipe))
+                  design: try c.decodeIfPresent(String.self, forKey: .design) ?? "", recipe: try c.decodeIfPresent(PreparationRecipe.self, forKey: .recipe),
+                  keep: try c.decodeIfPresent(Bool.self, forKey: .keep) ?? false)
     }
 
     public var isFinal: Bool { final }
