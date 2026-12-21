@@ -34,8 +34,8 @@ final class ExternalLinksTests: XCTestCase {
     }
 
     func testLocalNetworkSettingsOpensPrivacyPane() {
-        XCTAssertEqual(ExternalLinks.localNetworkSettings.scheme, "x-apple.systempreferences")
-        XCTAssertEqual(ExternalLinks.localNetworkSettings.query, "Privacy_LocalNetwork")
+        // `.query` macOS 15'te bu `//`'suz adreste nil döner; adres bütün olarak karşılaştırılır.
+        XCTAssertEqual(ExternalLinks.localNetworkSettings.absoluteString, "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")
     }
 
     func testCoverLookupAcceptsOnlyNumericIDsAndBambuImageHosts() {
