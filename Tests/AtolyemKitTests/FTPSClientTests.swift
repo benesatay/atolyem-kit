@@ -74,7 +74,8 @@ final class FTPSClientTests: XCTestCase {
 
     func testSlowReaderReceivesTailBeforeCompletion() async throws {
         server.readDelay = 0.005
-        let bytes = Data((0..<(12 * 262_144 + 55_919)).map { UInt8($0 % 251) })
+        let length: Int = 12 * 262_144 + 55_919
+        let bytes = Data((0..<length).map { UInt8($0 % 251) })
         try bytes.write(to: file)
         try await uploader().upload(file, as: "slow.gcode.3mf")
         XCTAssertEqual(server.uploads()["slow.gcode.3mf"], bytes)

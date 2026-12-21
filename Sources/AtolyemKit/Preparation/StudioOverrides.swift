@@ -43,7 +43,9 @@ public struct StudioOverrides: Codable, Equatable, Sendable {
     /// Nesne ve aralık ayarları Studio'ya kaynağın değiştirilmiş kopyasıyla gider.
     public var editsModel: Bool { !objects.isEmpty || !heightRanges.isEmpty }
     public var count: Int {
-        process.count + filaments.map(\.values.count).reduce(0, +) + objects.map(\.values.count).reduce(0, +) + heightRanges.count
+        let filamentValues: Int = filaments.reduce(0) { $0 + $1.values.count }
+        let objectValues: Int = objects.reduce(0) { $0 + $1.values.count }
+        return process.count + filamentValues + objectValues + heightRanges.count
     }
 
     /// Dilim sonrası betik çalıştıran (`post_process`), ham G-code taşıyan, profil kimliğini ya da yuva eşleşmesini değiştiren
