@@ -14,7 +14,8 @@ extension ArchiveStore {
     }
 
     /// İndirilen dosyayı sürüm yapıp işi `printer_file` kanıtıyla bağlar; aynı dosya `versions`'taki önceki sürümü kullanır, yeni
-    /// sürüm ve proje kayıt dosyasına yazılmalıdır. `name` SD karttaki yoldur (not ve yedek proje adı); `file` her durumda silinir.
+    /// sürüm ve proje kayıt dosyasına yazılmalıdır. `name` SD karttaki yoldur; nota ve yedek proje adına yalnız dosya adı girer, `file`
+    /// her durumda silinir.
     public func archivePrinted(job: PrintJob, file: String, name: String, versions: [ArchiveVersion]) throws -> PrintedVersion? {
         defer { unlink(file) }
         guard ArchiveFiles.isInside(ArchiveFiles.resolve(file), privatePath) else { throw ArchiveError("Güvenli olmayan geçici dosya.") }
@@ -31,7 +32,7 @@ extension ArchiveStore {
                 let variant = ProjectName.slug(info.profileTitle, limit: 64)
                 let source = versions.filter { $0.design == design && !$0.source.isEmpty }.max { ($0.created, $0.id) < ($1.created, $1.id) }?.source ?? ""
                 var version = try addVersion(project: project, variant: variant.isEmpty ? "standart" : variant, modelPath: nil, slicedPath: file,
-                                             source: source, note: "Yazıcıdan alındı: " + ArchiveFiles.prefix(name, 200))
+                                             source: source, note: "Yazıcıdan alındı: " + ArchiveFiles.prefix((name as NSString).lastPathComponent, 200))
                 version.design = design
                 result = PrintedVersion(job: job, version: version, isNew: true, project: created)
             }

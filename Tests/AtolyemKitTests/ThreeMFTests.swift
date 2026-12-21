@@ -159,6 +159,42 @@ final class ThreeMFTests: XCTestCase {
         XCTAssertEqual(previews.map(\.title), ["Plaka 1 · govde", "Plaka 2"])
     }
 
+    func testSourceObjectSettingsAreBoundedBeforeReachingTheAgent() throws {
+        let many = (0..<300).map { "<metadata key=\"k\($0)\" value=\"1\"/>" }.joined()
+        let long = String(repeating: "x", count: 5000), longKey = String(repeating: "a", count: 101)
+        let settings = "<config><object id=\"1\"><metadata key=\"layer_height\" value=\"\(long)\"/><metadata key=\"\(longKey)\" value=\"1\"/>\(many)</object></config>"
+        let path = try Fixture.zip(["3D/3dmodel.model": "<model/>", "Metadata/model_settings.config": settings], suffix: ".3mf")
+        let object = try XCTUnwrap(try ThreeMF.sourceObjects(path).first)
+        XCTAssertEqual(object.settings.count, 200, "anahtar sayısı sınırlı")
+        XCTAssertEqual(object.settings["layer_height"]?.count, 1024, "uzun değer kesilir")
+        XCTAssertNil(object.settings[longKey], "uzun anahtar alınmaz")
+    }
+
+    func testLayerCodesAllowOnlyThePrintersOwnPauseAndColorChange() throws {
+        let layers = [("5.08", "1", "M400 U1"), ("10.08", "0", "M600"), ("15.08", "4", "M104 S300"), ("20.08", "3", ""),
+                      ("25.08", "1", "M104 S300"), ("30.08", "9", "")]
+            .map { "<layer top_z=\"\($0.0)\" type=\"\($0.1)\" extruder=\"1\" color=\"\" extra=\"\" gcode=\"\($0.2)\"/>" }.joined()
+        let xml = "<custom_gcodes_per_layer><plate><plate_info id=\"1\"/>\(layers)<mode value=\"SingleExtruder\"/></plate></custom_gcodes_per_layer>"
+        let path = try Fixture.zip(["3D/3dmodel.model": "<model/>", "Metadata/custom_gcode_per_layer.xml": xml], suffix: ".3mf")
+        let codes = try ThreeMF.layerCodes(path)
+        XCTAssertEqual(codes.map(\.kind), [.pause, .colorChange, .custom, .template, .pause, .unknown(9)])
+        XCTAssertEqual(codes.map(\.isAllowed), [true, true, false, false, false, false], "serbest kod duraklatma kılığında da reddedilir")
+        XCTAssertEqual(codes.first, LayerCode(plate: 1, height: 5.08, kind: .pause, gcode: "M400 U1"))
+        XCTAssertEqual(try ThreeMF.layerCodes(Fixture.file("model.3mf")), [], "girdisi olmayan dosya")
+    }
+
+    func testTooManyLayerCodesRejectTheFile() throws {
+        let layers = String(repeating: "<layer top_z=\"1\" type=\"1\" gcode=\"\"/>", count: 1001)
+        let path = try Fixture.zip(["3D/3dmodel.model": "<model/>", "Metadata/custom_gcode_per_layer.xml": "<c><plate>\(layers)</plate></c>"], suffix: ".3mf")
+        XCTAssertThrowsError(try ThreeMF.layerCodes(path))
+    }
+
+    func testMalformedLayerCodesRejectTheFile() throws {
+        let xml = "<c><plate><layer top_z=\"1\" type=\"1\" gcode=\"\"/><bozuk</plate><layer top_z=\"2\" type=\"4\" gcode=\"M104 S300\"/></c>"
+        let path = try Fixture.zip(["3D/3dmodel.model": "<model/>", "Metadata/custom_gcode_per_layer.xml": xml], suffix: ".3mf")
+        XCTAssertThrowsError(try ThreeMF.layerCodes(path))
+    }
+
     func testProjectNameSlugAndUniqueID() {
         XCTAssertEqual(ProjectName.slug("Kedi Kapısı Tutucu"), "kedi_kapisi_tutucu")
         XCTAssertEqual(ProjectName.slug("  İğne & Şiş — 2 "), "igne_sis_2")

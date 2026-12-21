@@ -292,7 +292,7 @@ final class ArchiveStoreTests: XCTestCase {
         let files = try XCTUnwrap(try store.files(v.id))
         XCTAssertEqual(files.path, files.sliced)
         XCTAssertEqual(files.sha, files.sliced_sha)
-        XCTAssertEqual(v.note, "Yazıcıdan alındı: /cache/Kapi_Kolu.gcode.3mf")
+        XCTAssertEqual(v.note, "Yazıcıdan alındı: Kapi_Kolu.gcode.3mf", "SD karttaki klasör yolu nota girmez")
         XCTAssertEqual(cloud.projects.map(\.id), [v.project], "yeni proje buluta yazılacak sonuçta döner")
         XCTAssertEqual(cloud.projects.first?.name, "Kapı Kolu & Askı")
         XCTAssertFalse(v.design.isEmpty, "aynı modelin sonraki baskısı projeyi sürümden bulur")
