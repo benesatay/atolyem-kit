@@ -6,7 +6,7 @@ Kaynak önceliğinin kullanıcı gerekçesi uygulama reposunun `docs/memory-bank
 
 Çok tablada rastgele ilk tabla seçilmez. Genel thumbnail yoksa yalnız tek tabla görseli kabul edilir. Bu, sürümün içeriğine ait olmayan parçayı tüm model gibi sunmayı önler. `ThreeMFTests.testPreviewUsesGlobalOrSinglePlateAndValidatesArchive` genel/tek/çok tabla, eksik görsel ve güvensiz/bozuk arşivi sabitler. `testCoverIdentityRequiresExplicitModelURL` yanlış kaynak eşlemesini sınırlar.
 
-Değişiklik tetikleyicisi: `ThreeMF.preview`, `ArchiveStore.versionPreview` veya `ExternalLinks.makerWorldModelID` sözleşmesi değiştiğinde bu gerekçe ve testler aynı PR'da güncellenir. Ağ ve bulut kit'e eklenmez.
+Değişiklik tetikleyicisi: `ThreeMF.preview`, `ArchiveStore.versionPreview` veya `ExternalLinks.makerWorldModelID` sözleşmesi değiştiğinde bu gerekçe ve testler aynı PR'da güncellenir. Kit önizleme için ağa çıkmaz; görsel yalnız arşivdeki dosyadan okunur.
 
 ## 24 Ekim doğrulama notu
 

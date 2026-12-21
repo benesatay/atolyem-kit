@@ -22,11 +22,11 @@ Sorumlu semboller: `ArchiveStore.linkBuild`, `BuildRules.candidate`.
 Kabul: `PrintBuildTests.testHistoryReconcilesIntoOneBuildAndIsIdempotent`, `testCompletedBuildStartsNewCopyUnlessChosenOrPartialUpdateArrives`;
 atolyem reposunda `PrintControlModelTests` (yeniden baskı ve kendiliğinden gönderim).
 
-## PB-02 — Tabla parçalarıyla tanınır, ad buluta gitmez
+## PB-02 — Tabla parçalarıyla tanınır, nesne adı kayda girmez
 
 Tablanın kimliği nesne adı × adet listesinin özetidir (`PlateParts.fingerprint`): kaynağın `model_settings.config`'i ve dilimin
-`slice_info.config`'i aynı adları taşır. Atlanan nesne sayılmaz. Buluta yalnız özet ve Studio'daki tabla adı gider; nesne adı,
-dosya adı ve yol gitmez.
+`slice_info.config`'i aynı adları taşır. Atlanan nesne sayılmaz. Kayıt dosyasına yalnız özet ve Studio'daki tabla adı yazılır;
+nesne adı, dosya adı ve yol yazılmaz.
 
 Gerekçe: yazıcıdan alınan dosyada tabla numarası kaynaktakiyle aynı olmayabilir (ayrı kaynaktan tek tablalık dilim 1 numarasını
 taşır); parça listesi her iki dosyada da ölçülerek aynı çıktı (8 tablalı bir modelin sürümleri).
@@ -63,7 +63,7 @@ Kabul: `PrintBuildTests.testAgreeingOldVerdictsBecomeTheBuildVerdict`, `testFina
 ## PB-06 — Yalnız hiç basılmamış sürüm silinir
 
 Sürüm, hazırlık dışında hiçbir kayıt ona bağlı değilse silinir: klasörü ve başka sürümün kullanmadığı kaynak kopyaları gider,
-hazırlık kayıtları buluttan silinir. Basılmış ya da gönderilmiş sürüm silinmez. Bulut kaydı güvenilmez girdidir: `project` ve `variant` tek klasör bileşeni olmalı, silinen klasör `projects/<proje>/outputs/atolyem` altında kalmalı ve içindeki `version.json` aynı sürüm kimliğini taşımalıdır; değilse silinmez.
+hazırlık kayıtları kayıt dosyasından silinir. Basılmış ya da gönderilmiş sürüm silinmez. Sürüm kaydı güvenilmez girdidir: `project` ve `variant` tek klasör bileşeni olmalı, silinen klasör `projects/<proje>/outputs/atolyem` altında kalmalı ve içindeki `version.json` aynı sürüm kimliğini taşımalıdır; değilse silinmez.
 
 Gerekçe: kullanıcı kararı, gereksiz kopya tutulmaz; örnek: çok tablalı bir işte hiç basılmayan ikinci malzeme kopyası.
 Sorumlu semboller: `ArchiveStore.removeVersion`.
@@ -79,8 +79,8 @@ projenin sürümü grupsuz kalır; grupsuz sürümler listenin sonundadır. Grup
 
 Gerekçe: kullanıcı kararı, aynı işin parçası olan sürümler grup olarak görünür; 8 tablalı bir model tek iştir.
 Sorumlu semboller: `BuildRules.groups`, `VersionGroup`.
-Kabul: `PrintBuildTests.testVersionsGroupByTheirBuildInPlateOrder`; atolyem reposunda `VersionsViewModelTests` ve telefon
-`ArchiveViewModelTests` (`testVersionsAreGroupedUnderTheirBuild`).
+Kabul: `PrintBuildTests.testVersionsGroupByTheirBuildInPlateOrder`; atolyem reposunda `VersionsViewModelTests`
+(`testVersionsAreGroupedUnderTheirBuild`).
 
 ## PB-08 — Hazırlanan sürüm yalnız dilimli dosyayı taşır
 
@@ -99,40 +99,39 @@ Kabul: `PreparationReviewTests.testPreparedImportKeepsOnlyTheSlicedFileAndRecord
 
 ## PB-09 — Proje ilk sürümüyle açılır; yalnız sürümsüz proje silinir
 
-Yeni proje arşivde ilk sürümüyle aynı adımda açılır; sürüm yazılamazsa ya da proje ile sürüm buluta yazılamazsa klasör geri
-alınır. Ajanın verdiği yeni proje adı var olan bir projenin adıyla aynı kimliğe düşüyorsa çağrı reddedilir ve o projenin
-kimliği istenir; `_2`, `_3` açılmaz. Sürümü olmayan proje kullanıcı onayıyla silinir: bulut kaydı ve Mac'teki klasör birlikte
-gider. Klasörde manifest, boş klasörler ve `.DS_Store` dışında dosya varsa klasör silinmez. Bulut kaydı başka cihazdan silinen
-projenin boş klasörünü Mac kaldırır (`removeUnlistedEmptyProjects`); proje adı yalnız bulutta olduğundan boş iskelet kayıpsızdır.
+Yeni proje arşivde ilk sürümüyle aynı adımda açılır; sürüm yazılamazsa ya da proje ile sürüm kayıt dosyasına yazılamazsa
+klasör geri alınır. Ajanın verdiği yeni proje adı var olan bir projenin adıyla aynı kimliğe düşüyorsa çağrı reddedilir ve o projenin
+kimliği istenir; `_2`, `_3` açılmaz. Sürümü olmayan proje kullanıcı onayıyla silinir: proje kaydı ve arşivdeki klasör
+birlikte gider. Klasörde manifest, boş klasörler ve `.DS_Store` dışında dosya varsa klasör silinmez. Kaydı listeden düşen
+projenin boş klasörünü uygulama kaldırır (`removeUnlistedEmptyProjects`); proje adı yalnız kayıtta olduğundan boş iskelet kayıpsızdır.
 
-Gerekçe: başarısız hazırlıklar arşivde ve bulutta boş proje bıraktı (bir projeden 4, başka
-birinden 7 boş kopya); klasör adı bulut kimliği olduğundan elle silinemiyordu.
+Gerekçe: kayıtlar Firebase'deyken başarısız hazırlıklar arşivde ve bulutta boş proje bıraktı (bir projeden 4,
+başka birinden 7 boş kopya); klasör adı kaydın kimliği olduğundan elle silinemiyordu.
 Sorumlu semboller: `ArchiveStore.createProject(id:title:firstVersion:)`, `ArchiveStore.removeEmptyProject`,
 `ArchiveStore.removeUnlistedEmptyProjects`.
 Kabul: `ProjectLifecycleTests`; atolyem reposunda `AgentCommandsTests` (`testNewProjectTitleMatchingAnExistingProjectIsRejected`,
-`testCleanupRemovesDraftsWithoutConfirmation`), `VersionsViewModelTests` (`testEmptyProjectIsDeletedAfterConfirmation`) ve telefon
-`ArchiveViewModelTests` (`testEmptyProjectIsDeletedFromTheCloud`).
+`testCleanupRemovesDraftsWithoutConfirmation`), `VersionsViewModelTests` (`testEmptyProjectIsDeletedAfterConfirmation`).
 
 ## PB-10 — Ajan basılmamış kaydı onaysız temizler; temizlik geri alınır
 
 Ajan tek çağrıda (`cleanup`, en fazla `CleanupRules.itemLimit` kayıt) hiç gönderilmemiş ve basılmamış sürümleri ve baskısı,
 işi ve kalan sürümü olmayan projeleri onay sormadan siler. Biri izinli değilse hiçbiri silinmez ve nedenler döner. Basılmış ya da
 gönderilmiş sürüm ve işi olan proje onaysız silinmez; kullanıcı onaylı silme PB-06 ve PB-09'daki gibi kalır. Silinen kayıtlar ve
-sürümlerin hazırlık kayıtları bulutta bir temizlik kaydında (`cleanups`) tutulur, dosyalar Mac'te arşivin `.atolyem/trash`
-klasörüne taşınır. Temizlik 30 gün iki uygulamadan da geri alınır: kayıtlar buluta geri yazılır, Mac dosyaları yerine koyar.
+sürümlerin hazırlık kayıtları kayıt dosyasında bir temizlik kaydında (`cleanups`) tutulur, dosyalar arşivin `.atolyem/trash`
+klasörüne taşınır. Temizlik 30 gün uygulamadan geri alınır: kayıtlar kayıt dosyasına geri yazılır, dosyalar çöpten yerine konur.
 Temizlikten sonra aynı numarayla açılan sürüm ya da yeniden açılan proje geri almayı durdurur. Süresi dolan temizlik geri
-alınmaz ve bulut kaydını Mac siler; çöpteki dosyaları süreden `CleanupRules.purgeGrace` (7 gün) sonra siler, son gün telefondan
-geri alınan temizliği kapalı kalan Mac de yerine koyabilsin diye. Çöp girdisi yalnız bütün kayıtları listedeyse geri konur; aynı
+alınmaz ve temizlik kaydını uygulama siler; çöpteki dosyaları süreden `CleanupRules.purgeGrace` (7 gün) sonra siler: son gün geri
+alınıp dosyaları yerine konamayan temizliği sonraki eşleme (`CleanupRules.reconcile`) yine yerine koyabilsin diye. Bu pay
+Firebase döneminde son gün telefondan geri alınan temizliği kapalı kalan Mac'in yerine koyabilmesi için konmuştu. Çöp girdisi yalnız bütün kayıtları listedeyse geri konur; aynı
 adla yeniden açılan proje süresi dolan girdiyi geri getirmez.
 
-Gerekçe: kullanıcı kararı (2026-12-05), sürümler otomatik silinir ve bulutla eşit kalır; bir temizlikte 9 boş proje
+Gerekçe: kullanıcı kararı (2026-12-05, kayıtlar Firebase'deyken), sürümler otomatik silinir ve kayıtlarla eşit kalır; bir temizlikte 9 boş proje
 ve 5 deneme sürümü için 14 ayrı onay gerekti. Onaysız silme geri alınabilir olmalı; sürüm numarası klasör adından türediği için
 çöpteki sürümün numarası yeniden verilebilir, geri alma o yüzden çakışmayı denetler.
 Sorumlu semboller: `CleanupRules.plan`, `CleanupRules.validateRestore`, `CleanupRules.reconcile`, `ArchiveStore.trash`,
 `ArchiveStore.restoreTrash`.
 Kabul: `CleanupTests`; atolyem reposunda `AgentCommandsTests` (`testCleanupRemovesDraftsWithoutConfirmation`,
-`testCleanupRefusesPrintedVersion`), `VersionsViewModelTests` (`testAgentCleanupIsUndone`) ve telefon `ArchiveViewModelTests`
-(`testAgentCleanupIsUndoneFromThePhone`).
+`testCleanupRefusesPrintedVersion`), `VersionsViewModelTests` (`testAgentCleanupIsUndone`).
 
 ## PB-11 — Baskı sonucu denemeye ve dilimdeki tablaya aittir
 

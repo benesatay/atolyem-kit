@@ -15,7 +15,7 @@ Kabul: `FilamentLifecycleTests.testInventoryCanBeMaintainedWithoutPrintOrColor`,
 Gönderim sonucu beklenen veya aktif baskıda kullanılan makaranın durum değişikliği korunur. Bitmiş baskının yanıtlanmamış kontrolü tek başına aktif baskı sayılmaz. Kullanılmış makaranın ürün kimliğini başka bir ürün gibi değiştirmek yerine yeni fiziksel makara kaydı gerekir.
 
 Gerekçe: bağımsız envanter düzenlemesi, devam eden gönderimin seçtiği ürünü veya kullanılabilirlik varsayımını geriye dönük değiştirmemelidir.
-Gönderim rezervasyonu bulutta `sent` durumlu bir iştir; seçilen makaralar o andan `pending` olur. Kurallar her iki uygulamada da buluttaki iş listesine karşı denetlenir.
+Gönderim rezervasyonu uygulamanın kayıt dosyasında `sent` durumlu bir iştir; seçilen makaralar o andan `pending` olur. Kurallar kayıt dosyasındaki güncel iş listesine karşı denetlenir.
 
 Semboller: `FilamentRules.isBusy`, `isUsed`, `validateEdit`, `validateDelete`, `assign`, `ArchiveStore.reserveSend`.
 Kabul: `FilamentLifecycleTests.testBusySpoolCannotBeReusedOrChangedAndSeparateSpoolsOfSameProfileStayIndependent`, `PreparationReviewTests.testPendingSendCannotBeRepeatedOrItsSpoolDeletedAndIsConsumedByObservation`.
@@ -34,7 +34,7 @@ Bakım tetikleyicisi: bu belgeyi referanslayan envanter API'lerinin davranışı
 
 Ürün/renk görünümü aynı kimlikli fiziksel makaraların üzerinde türetilir; baskının makara bağlantıları (`PrintJob.filaments`) aynı kimlikte kalır. Çok renkli görünüm bir renk tahmini değildir; kullanıcı seçer. Eski profil ayrımları gruplama uğruna üzerine yazılmaz.
 
-Makaraların ve baskıların kaynağı buluttur (`atolyem` reposundaki `filament-products.md`, FG-03); arşivde kopyaları tutulmaz. Yazıcıdaki dosya adları makinede, arşivin `.atolyem/machine.json`'ında kalır.
+Makaraların ve baskıların kaynağı uygulamanın kayıt dosyasıdır (arşivde `.atolyem/records.json`; `atolyem` reposundaki `filament-products.md`, FG-03 ve FG-07); başka kopyaları tutulmaz. Yazıcıdaki dosya adları makinede, arşivin `.atolyem/machine.json`'ında kalır.
 
 Gerekçe: görünümü sadeleştirmek stok birleştirme değildir; eski baskının hangi makaradan basıldığı kaybolmamalıdır.
 Semboller: `FilamentProductGroup`, `FilamentColorGroup`, `ArchiveStore.jobFile`.
