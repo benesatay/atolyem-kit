@@ -1,0 +1,9 @@
+{
+  "_": "Repo kural kapısı (base: ~/.claude/scripts/rule_gate.py). CLAUDE.md 'İşe başlamadan önce oku' tablosundaki her docs/ satırının tetikleyicisi burada yazılıdır; tetiklenen belge o bağlamda Read ile açılmadan araç çağrısı reddedilir. read yolları repo köküne göredir.",
+  "rules": [
+    {"id": "is-kurali", "path": ["Sources/**/Filament*.swift", "Sources/**/*Filament*.swift", "Sources/**/Catalog*.swift", "Sources/**/PrintJob.swift", "Sources/**/BuildRules.swift", "Sources/**/JobFilament.swift", "Tests/**/*Filament*.swift", "Tests/**/*Catalog*.swift", "Tests/**/*PrintJob*.swift", "Tests/**/*BuildRules*.swift"],
+     "read": ["docs/memory-bank/filament-inventory.md"]},
+    {"id": "yazici-protokol", "path": ["Sources/**/Printer/**", "Tests/**/Printer*.swift", "Tests/**/MQTT*.swift", "Tests/**/FTPS*.swift"],
+     "read": ["docs/a1-protokol.md"]}
+  ]
+}
