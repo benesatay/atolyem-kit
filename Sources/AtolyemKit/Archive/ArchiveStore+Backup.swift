@@ -1,6 +1,7 @@
 import Foundation
 
-/// Bulut kayıtlarının günlük yedeği. `.atolyem/` Git dışında olduğundan yedek arşivin Git'e giren `backup/` klasöründedir.
+/// Kayıt dosyasının günlük yedeği. `.atolyem/` Git dışında olduğundan yedek arşivin Git'e giren `backup/` klasöründedir;
+/// `cloud.json` adı kayıtların Firebase'de olduğu dönemden kalır ve arşivde kullanıldığı için değişmez.
 extension ArchiveStore {
     public static let backupPath = "backup/cloud.json"
     static let backupDayKey = "backup_day"

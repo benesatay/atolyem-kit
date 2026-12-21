@@ -1,6 +1,6 @@
 import Foundation
 
-/// Sürümün bulut kaydı (`users/{uid}/versions`). Dosya yolları ve özetleri makinede, sürüm klasörünün `version.json`'ındadır (`ArchiveStore.files`).
+/// Sürümün kaydı (kayıt dosyasının `versions` koleksiyonu). Dosya yolları ve özetleri makinede, sürüm klasörünün `version.json`'ındadır (`ArchiveStore.files`).
 public struct ArchiveVersion: Codable, Equatable, Identifiable, Sendable {
     public let id: String
     public let project: String

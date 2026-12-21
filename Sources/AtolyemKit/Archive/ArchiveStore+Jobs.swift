@@ -1,6 +1,6 @@
 import Foundation
 
-/// İşlemler buluttaki güncel kaydı (iş, sürüm) alıp yazılacak kaydı döndürür. Makineye özel durum `state`'tedir: `observer:<seri>`
+/// İşlemler kayıt dosyasındaki güncel kaydı (iş, sürüm) alıp yazılacak kaydı döndürür. Makineye özel durum `state`'tedir: `observer:<seri>`
 /// (izlenen iş), `sent:<seri>` (gönderim rezervasyonu), `jobfile:<iş>` (yazıcıdaki dosya adı).
 extension ArchiveStore {
     /// Studio'ya gönderilmeden önceki hazırlık kaydı; gözlenen baskı değildir.
@@ -14,7 +14,7 @@ extension ArchiveStore {
 
     /// Uygulamanın yazıcıya göndermek üzere olduğu sürüm: makaraları ayrılmış `sent` kaydı. Yazıcıda bu dosyayla başlayan ilk iş
     /// `observe` içinde bu kayda dönüşür; rezervasyon `sendWindow` sonra düşer. İş, `intent`'e göre işe ve tablasına bağlanır
-    /// (`linkBuild`). Dönen iş, makaralar ve iş kaydı buluta yazılmalıdır.
+    /// (`linkBuild`). Dönen iş, makaralar ve iş kaydı kayıt dosyasına yazılmalıdır.
     public func reserveSend(version: ArchiveVersion, serial: String, fileName: String, filamentIDs: [String] = [], plate: Int = 1,
                             inventory: [Filament], jobs: [PrintJob], builds: [PrintBuild] = [], intent: BuildIntent = .automatic) throws
         -> (job: PrintJob, filaments: [Filament], build: PrintBuild) {
@@ -33,7 +33,7 @@ extension ArchiveStore {
         }
     }
 
-    /// Yükleme ya da komut başarısız olduysa rezervasyon düşer; dönen kayıt buluttan silinir, makaraları serbest bırakılır.
+    /// Yükleme ya da komut başarısız olduysa rezervasyon düşer; dönen kayıt uygulamanın kayıt dosyasından silinir, makaraları serbest bırakılır.
     public func cancelSend(serial: String) throws -> String? {
         try locked {
             let job = try reservation(serial)?["job"]
@@ -55,7 +55,7 @@ extension ArchiveStore {
         return saved
     }
 
-    /// Yazıcının işi arşivde bu adla görünür; buluta gitmez.
+    /// Yazıcının işi arşivde bu adla görünür; kayıt dosyasına girmez.
     public func jobFile(_ id: String) -> String { setting("jobfile:" + id) }
 
     /// Bütün işlerin yazıcıdaki dosya adları, iş kimliğine göre.
@@ -65,7 +65,7 @@ extension ArchiveStore {
         }
     }
 
-    /// İlk rapordaki bitiş yeni baskı sayılmaz; önce aktif dönem gözlenmelidir. `jobs` buluttaki güncel kayıtlardır.
+    /// İlk rapordaki bitiş yeni baskı sayılmaz; önce aktif dönem gözlenmelidir. `jobs` kayıt dosyasındaki güncel kayıtlardır.
     /// Bitiş ve iptal `ended` döndürür; iptal model değerlendirmesi değil, filament kontrolü bekler.
     public func observe(serial: String, report: PrinterReport, jobs: [PrintJob]) throws -> JobObservation {
         guard ArchiveFiles.fullMatch("[A-Za-z0-9]{8,32}", serial) != nil else { throw ArchiveError("Geçersiz yazıcı raporu.") }
@@ -159,7 +159,7 @@ extension ArchiveStore {
     }
 
     /// Nihai onayda sürüm projenin bu varyantındaki tek nihai sürüm olur; değişen sürüm kayıtları ve MakerWorld modelinin `printed`
-    /// geri bildirimi buluta yazılmalıdır; tekrar çağrı aynı sonucu verir. `versions` buluttaki güncel sürümlerdir.
+    /// geri bildirimi kayıt dosyasına yazılmalıdır; tekrar çağrı aynı sonucu verir. `versions` kayıt dosyasındaki güncel sürümlerdir.
     public func review(_ job: PrintJob, verdict: String, note: String = "", versions: [ArchiveVersion]) throws
         -> (job: PrintJob, versions: [ArchiveVersion], feedback: CatalogFeedback?) {
         guard ["final", "revise", "failed"].contains(verdict) else { throw ArchiveError("Geçersiz sonuç.") }
@@ -193,7 +193,7 @@ extension ArchiveStore {
     }
 }
 
-/// `observe` sonucu: yazılacak kayıt, işin bu raporla bitip bitmediği ve buluttan silinecek rezervasyon.
+/// `observe` sonucu: yazılacak kayıt, işin bu raporla bitip bitmediği ve kayıt dosyasından silinecek rezervasyon.
 public struct JobObservation: Equatable, Sendable {
     public var job: PrintJob?
     public var ended = false

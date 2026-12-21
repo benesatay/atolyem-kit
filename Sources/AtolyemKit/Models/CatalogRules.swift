@@ -1,6 +1,6 @@
 import Foundation
 
-/// Katalog yenileme, arama, günlük öneri ve geri bildirim kuralları. Katalog Mac'te yerel, geri bildirim ve öneri buluttadır;
+/// Katalog yenileme, arama, günlük öneri ve geri bildirim kuralları. Katalog Mac'te yerel, geri bildirim ve öneri kayıt dosyasındadır;
 /// kurallar çağıranın verdiği listelerle çalışır ve yazılacak kaydı döndürür.
 public enum CatalogRules {
     /// Adında, tasarımcısında, koleksiyonunda ya da kategorisinde aranan metin geçen modeller, ada göre; en çok 600 model.
@@ -120,7 +120,7 @@ public enum CatalogRules {
 /// `CatalogRules.recommend` sonucu.
 public struct CatalogSelection: Equatable, Sendable {
     public let picks: [CatalogPick]
-    /// Yeni seçimde buluta yazılacak öneri ve `recommended` geri bildirimleri; gün önceden seçildiyse ya da aday yoksa boştur.
+    /// Yeni seçimde kayıt dosyasına yazılacak öneri ve `recommended` geri bildirimleri; gün önceden seçildiyse ya da aday yoksa boştur.
     public let recommendation: CatalogRecommendation?
     public let feedback: [CatalogFeedback]
 }

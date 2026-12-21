@@ -1,6 +1,6 @@
 import Foundation
 
-/// Projenin bulut kaydı (`users/{uid}/projects`); dosyaları arşivin `projects/<kimlik>` klasöründedir.
+/// Projenin kaydı (kayıt dosyasının `projects` koleksiyonu); dosyaları arşivin `projects/<kimlik>` klasöründedir.
 public struct Project: Codable, Equatable, Identifiable, Sendable {
     public let id: String
     public let name: String

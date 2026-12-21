@@ -5,11 +5,11 @@ import Foundation
 public enum CleanupRules {
     /// Tek temizlikte verilebilecek kayıt sayısı.
     public static let itemLimit = 100
-    /// Silinen kayıtlarla temizlik kaydının toplamı; uygulamanın tek toplu bulut yazımı 450 belgedir.
+    /// Silinen kayıtlarla temizlik kaydının toplamı; sınır kayıtlar Firebase'deyken tek toplu yazımın 450 belge olmasından kalır.
     public static let changeLimit = 400
     /// Geri alma süresi.
     public static let retention: TimeInterval = 30 * 24 * 60 * 60
-    /// Mac çöpü süre dolduktan bu kadar sonra boşaltır: son gün telefondan geri alınan temizliği kapalı kalan Mac de yerine koyar.
+    /// Mac çöpü süre dolduktan bu kadar sonra boşaltır.
     public static let purgeGrace: TimeInterval = 7 * 24 * 60 * 60
 
     /// Hepsi ya da hiçbiri: izin verilmeyen tek kayıt bütün temizliği durdurur, hata nedenleri sayar.
@@ -76,8 +76,8 @@ public enum CleanupRules {
         return now.timeIntervalSince(created) > retention
     }
 
-    /// Bulut kaydı kalmayan girdi, bütün kayıtları listedeyse geri konur; süre ve `purgeGrace` dolduysa aynı adla açılan proje
-    /// olsa da silinir. Süresi dolan bulut kaydı silinir. Liste gelmeden çağrılmaz.
+    /// Temizlik kaydı kalmayan girdi, bütün kayıtları listedeyse geri konur; süre ve `purgeGrace` dolduysa aynı adla açılan proje
+    /// olsa da silinir. Süresi dolan temizlik kaydı silinir. `cloud` kayıt dosyasındaki temizliklerdir. Liste gelmeden çağrılmaz.
     public static func reconcile(trash: [Cleanup], cloud: [Cleanup], versions: [ArchiveVersion], projects: [Project],
                                  now: Date = Date()) -> CleanupReconciliation {
         let cloudIDs = Set(cloud.map(\.id)), versionIDs = Set(versions.map(\.id)), projectIDs = Set(projects.map(\.id))

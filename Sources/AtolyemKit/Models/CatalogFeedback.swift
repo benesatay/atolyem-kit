@@ -1,6 +1,6 @@
 import Foundation
 
-/// Modele verilen geri bildirimin bulut kaydı (`users/{uid}/feedback`); alan adları eski arşiv tablosunun sütunlarıdır.
+/// Modele verilen geri bildirimin kaydı (kayıt dosyasının `feedback` koleksiyonu); alan adları eski arşiv tablosunun sütunlarıdır.
 public struct CatalogFeedback: Codable, Equatable, Identifiable, Sendable {
     public let id: String
     public let model_id: String

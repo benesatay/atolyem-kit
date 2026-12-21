@@ -1,7 +1,7 @@
 import Foundation
 
-/// Makara ve baskı kayıtlarının birlikte uyduğu kurallar. Kayıtların kaynağı buluttur; iki uygulama da yazmadan önce
-/// buluttaki güncel listelerle bunları denetler.
+/// Makara ve baskı kayıtlarının birlikte uyduğu kurallar. Kayıtların kaynağı uygulamanın kayıt dosyasıdır; uygulama yazmadan
+/// önce dosyadaki güncel listelerle bunları denetler.
 public enum FilamentRules {
     /// Baskı geçmişinde geçen makara.
     public static func isUsed(_ id: String, in jobs: [PrintJob]) -> Bool { jobs.contains { $0.filamentIDs.contains(id) } }

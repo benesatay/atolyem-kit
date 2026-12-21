@@ -1,6 +1,6 @@
 import Foundation
 
-/// Günün önerisinin bulut kaydı (`users/{uid}/recommendations/<gün>`); bulunamayan aday yazılmaz.
+/// Günün önerisinin kaydı (kayıt dosyasının `recommendations` koleksiyonu, kimliği gün); bulunamayan aday yazılmaz.
 public struct CatalogRecommendation: Codable, Equatable, Identifiable, Sendable {
     /// Gün, `yyyy-MM-dd`.
     public let id: String

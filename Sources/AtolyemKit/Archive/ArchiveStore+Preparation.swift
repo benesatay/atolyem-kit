@@ -29,7 +29,7 @@ extension ArchiveStore {
         }
     }
 
-    /// İsteğin daha önce hazırlanmış sürümü; `versions` buluttaki güncel sürümlerdir.
+    /// İsteğin daha önce hazırlanmış sürümü; `versions` kayıt dosyasındaki güncel sürümlerdir.
     public func preparedRequest(_ key: String, versions: [ArchiveVersion]) throws -> ArchiveVersion? {
         try locked {
             let id = setting("preparation-request:" + key)
@@ -40,7 +40,7 @@ extension ArchiveStore {
         }
     }
 
-    /// Profil dosyaları ilk kayıtta sürüm klasörüne dondurulur; reçete dönen sürümle buluta yazılmalıdır. Var olan reçete değişmez.
+    /// Profil dosyaları ilk kayıtta sürüm klasörüne dondurulur; reçete dönen sürümle kayıt dosyasına yazılmalıdır. Var olan reçete değişmez.
     public func saveRecipe(_ version: ArchiveVersion, recipe: PreparationRecipe, profiles: [URL] = [], machine: URL? = nil, process: URL? = nil) throws -> ArchiveVersion {
         try locked {
             try Preparation.validateSource(recipe)

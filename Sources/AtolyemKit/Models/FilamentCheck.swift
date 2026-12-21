@@ -11,7 +11,7 @@ public struct FilamentCheck: Equatable, Codable, Sendable {
     /// `job_filaments.result` değeri; makaranın yeni durumu da budur.
     public var result: FilamentStatus { empty ? .empty : .available }
 
-    /// Yanıtın makaraya etkisi: durum, girilen renk ve renk adı değiştiyse boş renk kodu. Arşiv ve bulut yazımı aynı kuralı kullanır.
+    /// Yanıtın makaraya etkisi: durum, girilen renk ve renk adı değiştiyse boş renk kodu. Arşiv ve kayıt dosyası yazımı aynı kuralı kullanır.
     public func answered(_ spool: Filament) throws -> Filament {
         let color = color.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !color.isEmpty else { throw ArchiveError("Eksik renk bilgisini girin.") }

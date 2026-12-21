@@ -1,6 +1,6 @@
 import Foundation
 
-/// Ajanın onaysız temizliğinin bulut kaydı; silinen kayıtları taşır ki geri alınabilsin, dosyalar `ArchiveStore.trash`'te bekler.
+/// Ajanın onaysız temizliğinin kaydı (kayıt dosyasının `cleanups` koleksiyonu); silinen kayıtları taşır ki geri alınabilsin, dosyalar `ArchiveStore.trash`'te bekler.
 // İş kuralı: docs/memory-bank/print-builds.md (PB-10).
 public struct Cleanup: Codable, Equatable, Identifiable, Sendable {
     public let id: String
