@@ -70,6 +70,15 @@ final class StudioOverridesTests: XCTestCase {
         XCTAssertThrowsError(try validate(StudioOverrides(objects: [.init(object: 6, values: ["brim_width": "5"]), .init(object: 6, values: ["brim_type": "outer_only"])])))
     }
 
+    func testCountAddsProcessSlotAndObjectValuesAndOnePerHeightRange() {
+        let overrides = StudioOverrides(process: ["brim_width": "6"],
+                                        filaments: [.init(slot: 1, values: ["textured_plate_temp": "60", "nozzle_temperature": "220"]), .init(slot: 2, values: ["textured_plate_temp": "65"])],
+                                        objects: [.init(object: 6, values: ["layer_height": "0.12", "brim_width": "6"])],
+                                        heightRanges: [.init(object: 8, minZ: 5, maxZ: 10, values: ["outer_wall_speed": "20", "brim_width": "4"])])
+        XCTAssertEqual(overrides.count, 7)
+        XCTAssertEqual(StudioOverrides().count, 0)
+    }
+
     func testScriptGcodeIdentityAndOutOfRangeValuesAreRejected() {
         for key in ["post_process", "machine_start_gcode", "filament_settings_id", "inherits", "compatible_printers", "extruder", "filament_type", "Layer_Height", "a;b"] {
             XCTAssertThrowsError(try StudioOverrides(process: [key: "1"]).validateValues(), key)
