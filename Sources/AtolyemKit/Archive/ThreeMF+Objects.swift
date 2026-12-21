@@ -26,8 +26,13 @@ extension ThreeMF {
     }
 }
 
-/// Nesnenin kendi metadata'sı (`<part>` dışı) ve plakaların `model_instance` → `object_id` eşleşmesi.
+/// Nesnenin kendi metadata'sı (`<part>` dışı) ve plakaların `model_instance` → `object_id` eşleşmesi. Ayarlar ajana döndüğü için
+/// nesne başına anahtar sayısı ve değer uzunluğu sınırlıdır; sınırı aşan anahtar alınmaz, uzun değer kesilir.
 private final class SourceObjects: NSObject, XMLParserDelegate {
+    static let settingsLimit = 200
+    static let keyLimit = 100
+    static let valueLimit = 1024
+
     private var objects: [(id: Int, name: String, settings: [String: String])] = []
     private var plates: [Int: [Int]] = [:]
     private var stack: [String] = []
@@ -52,7 +57,9 @@ private final class SourceObjects: NSObject, XMLParserDelegate {
         case ("config", "object"): current = attributes["id"].flatMap(Int.init).map { ($0, "", [:]) }
         case ("object", "metadata"):
             guard let key = attributes["key"], let value = attributes["value"] else { return }
-            if key == "name" { current?.name = ArchiveFiles.prefix(value, 200) } else { current?.settings[key] = value }
+            if key == "name" { current?.name = ArchiveFiles.prefix(value, 200); return }
+            guard key.count <= Self.keyLimit, let count = current?.settings.count, count < Self.settingsLimit else { return }
+            current?.settings[key] = ArchiveFiles.prefix(value, Self.valueLimit)
         case ("config", "plate"): plate = nil; plateObjects = []
         case ("plate", "metadata") where attributes["key"] == "plater_id": plate = attributes["value"].flatMap(Int.init)
         case ("model_instance", "metadata") where attributes["key"] == "object_id":
