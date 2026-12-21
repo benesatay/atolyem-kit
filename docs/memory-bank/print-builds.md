@@ -147,4 +147,27 @@ renk, yazıcı, profil ve nozul çapı ile anlamlıdır. Ölçüm ürünün üre
 Sorumlu semboller: `ArchiveStore.printLesson`, `PrintJob.sentPlate`, `PrintLesson`, `PrintCalibration`.
 Kabul: `PrintLessonTests` (deneme, sürüm ve tabla eşleşmesi, kalibrasyon bağlamı, arşiv sınırları).
 
+## PB-12 — Varyantın yalnız son basılan sürümü saklanır
+
+Birim proje × varyanttır. Varyantın en son biten (FINISH, `ended`'i en geç) baskısının sürümü arşivde ve Git'te kalır. Ondan
+küçük numaralı sürümler, basılmış olsun olmasın, silinir; baskı geçmişi (işler, tüketim, değerlendirme, makara) kayıt dosyasında
+kalır ve sürümü olmayan iş kendi proje, varyant ve numarasıyla görünür. Yarıda kalan, başarısız ya da iptal edilen baskı ve
+gönderim yerini almaz. Son basılandan büyük numaralı sürümler (sonradan açılan taslaklar ya da daha önce basılıp yeniden
+basılmayanlar) silinmez, Mac'te kalır ve Git'e girmez. Kullanıcının Sakla işaretlediği (`ArchiveVersion.keep`) ve nihai sürüm
+silinmez, Git'e girer. Süren baskısı ya da gönderimi olan sürüm silinmez. Hiç bitmiş baskısı olmayan varyantın sürümleri
+silinmez.
+
+Git'e hangi sürüm klasörünün gireceği arşivin kök `.gitignore`'undaki yönetilen bloktur: bütün `outputs/atolyem/*/` klasörleri
+dışarıda, saklananlar `!` ile içeridedir (`ArchiveStore.writeGitRules`). Silme ancak yerini alan sürümün dosyaları Git'e
+commit'lenip origin'e gönderildiyse yapılır (uygulama denetler); değilse silinmez ve günlüğe yazılır. Silme PB-10'daki geri
+alınabilir çöpten geçer; temizlik `Cleanup.supersededBy` taşır, sürümler ona Sakla işaretiyle girer ki geri alınan sürüm
+yeniden silinmesin. Tek temizlik `CleanupRules` sınırlarını aşmaz, kalanı sonraki çalışmaya kalır. PB-06 ve PB-10'un "basılmış
+sürüm silinmez" sınırı kullanıcının ve ajanın elle silmesi içindir; bu kural onların yerine geçmez.
+
+Gerekçe: kullanıcı kararı (2026-12-21), yalnız son basılan sürüm saklanır; arşivde 77 sürümün 37'si hiç gönderilmemiş, eski ara
+sürümler Git'i büyütüyordu. Yerini alan dosya Git'e ulaşmadan eskisi silinirse elde basılabilir hiçbir kopya kalmaz.
+Sorumlu semboller: `RetentionRules.plan`, `RetentionRules.cleanup`, `RetentionRules.keeping`, `ArchiveStore.writeGitRules`,
+`ArchiveStore.gitPath`.
+Kabul: `RetentionTests`; atolyem reposunda `ArchiveRetentionTests`.
+
 Bakım: adı geçen semboller ya da kurallar değişince belge ve testler aynı değişiklikte güncellenir.
