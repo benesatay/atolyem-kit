@@ -59,6 +59,8 @@ commit/push/PR ve kurulu uygulamanın yenilenmesi kuralları uygulama reposunun 
   yalnız `.atolyem` altındaki geçici dosyaya yazılır, `ArchiveStore.archivePrinted` onu `ThreeMF.validate`'ten
   geçirip siler. A1'de ölçülen değerler (aktarım seçimi, `url` biçimi, `bed_type`, basılan dosyanın aday yolları)
   yalnız `PrinterProtocolValues`'tadır; ölçümlerin kendisi `docs/a1-protokol.md`'dedir.
+- Kamera (`PrinterCamera`) aynı özel IPv4'ün 6000 portuna aynı pin'le bağlanır; erişim kodu pin tuttuktan sonra giriş
+  paketinde gider. Yazıcıya kameradan hiçbir komut gitmez; kare 4 MB'ı aşan başlık akışı bitirir.
 - `ExternalLinks.makerWorldCover` yalnız MakerWorld'ün HTTPS görsel hostlarını kabul eder; uygulamanın liste görseli
   isteği bu süzgeçten geçer.
 - Testler gerçek yazıcıya bağlanmaz; loopback TLS ve geçici klasör kullanır.

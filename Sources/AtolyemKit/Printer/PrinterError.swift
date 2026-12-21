@@ -18,6 +18,8 @@ public enum PrinterError: LocalizedError, Equatable, Sendable {
     case fileTooLarge
     /// FTPS sunucusunun beklenmeyen yanıt kodu; bağlantı kopmuşsa 0.
     case transferFailed(code: Int)
+    case cameraRefused
+    case cameraStreamInvalid
 
     public var errorDescription: String? {
         switch self {
@@ -36,6 +38,8 @@ public enum PrinterError: LocalizedError, Equatable, Sendable {
         case .commandRejected: "Yazıcı komutu reddetti. Durumu izleme ekranından kontrol edin."
         case .invalidFileName: "Yazıcıya gönderilecek dosya adı geçersiz."
         case .fileTooLarge: "Yazıcıdaki dosya 512 MB sınırını aşıyor; aktarılmadı."
+        case .cameraRefused: "Yazıcı kamera bağlantısını kapattı. Erişim kodunu kontrol edin; Bambu Studio'da açık kamera görüntüsü varsa kapatın."
+        case .cameraStreamInvalid: "Yazıcının kamera yayını beklenen biçimde değil; firmware değişmiş olabilir."
         case .transferFailed(let code): code == 0 ? "Dosya aktarılırken yazıcı bağlantısı koptu." : "Yazıcıyla dosya aktarımı başarısız (FTP \(code))."
         }
     }
