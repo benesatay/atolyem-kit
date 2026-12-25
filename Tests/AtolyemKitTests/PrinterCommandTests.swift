@@ -10,9 +10,17 @@ final class PrinterCommandTests: XCTestCase {
     }
 
     func testCommandSetIsClosed() {
-        let all: [PrinterCommand] = [.projectFile(fileName: "a.gcode.3mf", plate: 1), .stop, .pause, .resume]
+        let all: [PrinterCommand] = [.projectFile(fileName: "a.gcode.3mf", plate: 1), .stop, .pause, .resume, .chamberLight(on: true)]
         XCTAssertEqual(Set(all.map(\.name)), PrinterCommand.commandNames)
-        XCTAssertEqual(PrinterCommand.commandNames, ["project_file", "stop", "pause", "resume"])
+        XCTAssertEqual(PrinterCommand.commandNames, ["project_file", "stop", "pause", "resume", "ledctrl"])
+    }
+
+    func testOnlyChamberLightIsAddressed() {
+        for (on, mode) in [(true, "on"), (false, "off")] {
+            let data = PrinterCommand.chamberLight(on: on).payload(sequence: "test")
+            XCTAssertEqual(String(decoding: data, as: UTF8.self),
+                           #"{"system":{"command":"ledctrl","interval_time":0,"led_mode":"\#(mode)","led_node":"chamber_light","led_off_time":500,"led_on_time":500,"loop_times":0,"sequence_id":"test"}}"#)
+        }
     }
 
     func testControlPayloads() throws {

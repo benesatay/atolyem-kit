@@ -207,6 +207,42 @@ final class PrinterMonitorTests: XCTestCase {
         monitor.stop()
     }
 
+    func testFreshLightReportConfirmsAndDisconnectClearsState() async throws {
+        respond { [serial] session, body in
+            guard body.range(of: Data("ledctrl".utf8)) != nil else { return }
+            session.send(FakeMQTTServer.report(#"{"print":{"lights_report":[{"node":"chamber_light","mode":"on"}]}}"#, serial: serial))
+        }
+        let monitor = monitor()
+        monitor.start()
+        events.wait { $0.last?.status == .connected }
+        try await monitor.send(.chamberLight(on: true))
+        events.wait { $0.last?.data.chamberLight == .on }
+        XCTAssertTrue(events.printStates.isEmpty)
+        monitor.stop()
+        events.wait { $0.last?.status == .disconnected }
+        XCTAssertNil(events.last?.data.chamberLight)
+    }
+
+    func testLightEchoAndWrongModeCannotConfirmLight() async {
+        respond { [serial] session, body in
+            guard body.range(of: Data("ledctrl".utf8)) != nil else { return }
+            session.send(FakeMQTTServer.report(#"{"system":{"command":"ledctrl","sequence_id":"atolyem-1","result":"success"}}"#, serial: serial))
+            session.send(FakeMQTTServer.report(#"{"print":{"gcode_state":"IDLE","lights_report":[{"node":"chamber_light","mode":"off"}]}}"#, serial: serial))
+        }
+        let monitor = monitor()
+        monitor.acknowledgementTimeout = 0.5
+        monitor.start()
+        events.wait { $0.last?.status == .connected }
+        do {
+            try await monitor.send(.chamberLight(on: true))
+            XCTFail("Işık açılmadığı halde komut onaylandı.")
+        } catch {
+            XCTAssertEqual(error as? PrinterError, .noAcknowledgement)
+        }
+        XCTAssertEqual(events.last?.data.chamberLight, .off)
+        monitor.stop()
+    }
+
     func testRejectedEchoFailsCommand() async throws {
         respond { session, body in session.send(self.echo(body, result: "fail")) }
         let monitor = monitor()

@@ -16,6 +16,10 @@ public struct PrinterReport: Codable, Equatable, Sendable {
     public var total_layer_num: Double?
     public var print_error: Double?
     public var vt_tray: PrinterSpool?
+    public enum ChamberLight: String, Codable, Sendable {
+        case on, off, unknown
+    }
+    public var chamberLight: ChamberLight?
 
     public init() {}
 
@@ -57,11 +61,16 @@ public struct PrinterReport: Codable, Equatable, Sendable {
             report[keyPath: path] = number.doubleValue
         }
         if let tray = print["vt_tray"] as? [String: Any] { report.vt_tray = PrinterSpool.filter(tray) }
+        if let lights = print["lights_report"] as? [Any],
+           let light = lights.lazy.compactMap({ $0 as? [String: Any] }).first(where: { $0["node"] as? String == "chamber_light" }) {
+            report.chamberLight = (light["mode"] as? String).flatMap(ChamberLight.init(rawValue:)) ?? .unknown
+        }
         return report
     }
 
     /// Yeni rapordaki alanlar eskilerin üstüne yazılır; göndermediği alan önceki değerini korur.
     public mutating func merge(_ delta: PrinterReport) {
+        if let light = delta.chamberLight { chamberLight = light }
         for (_, path) in Self.textFields where delta[keyPath: path] != nil { self[keyPath: path] = delta[keyPath: path] }
         for (_, path) in Self.numberFields where delta[keyPath: path] != nil { self[keyPath: path] = delta[keyPath: path] }
         if let tray = delta.vt_tray { vt_tray = vt_tray.map { var merged = $0; merged.merge(tray); return merged } ?? tray }

@@ -1,16 +1,15 @@
 import Foundation
 
-/// Yazıcıya gidebilen komutların tamamı. Kapalı bir kümedir: genel amaçlı publish, G-code, sıcaklık, fan,
-/// ışık ve firmware komutu yoktur. `MQTTPacket.publish` yalnız bu tipi kodlar.
+/// `MQTTPacket.publish` yalnız bu kapalı komut kümesini kodlar.
 public enum PrinterCommand: Equatable, Sendable {
     /// FTPS ile yüklenmiş dilimlenmiş 3MF'in bir plakasını basar. AMS yoktur; harici makara kullanılır.
     case projectFile(fileName: String, plate: Int)
     case stop
     case pause
     case resume
+    case chamberLight(on: Bool)
 
-    /// `print.command` değerleri; `PrinterCommandTests` kümeyi sabitler.
-    public static let commandNames: Set<String> = ["project_file", "stop", "pause", "resume"]
+    public static let commandNames: Set<String> = ["project_file", "stop", "pause", "resume", "ledctrl"]
 
     public var name: String {
         switch self {
@@ -18,6 +17,7 @@ public enum PrinterCommand: Equatable, Sendable {
         case .stop: "stop"
         case .pause: "pause"
         case .resume: "resume"
+        case .chamberLight: "ledctrl"
         }
     }
 
@@ -29,11 +29,19 @@ public enum PrinterCommand: Equatable, Sendable {
         case .stop: ["FAILED", "IDLE", "FINISH"]
         case .pause: ["PAUSE"]
         case .resume: ["RUNNING"]
+        case .chamberLight: []
         }
     }
 
-    /// OpenBambuAPI `mqtt.md` biçimindeki `{"print":{...}}` yükü. `sequence` yazıcının yankısındaki `sequence_id`'dir.
     func payload(sequence: String) -> Data {
+        if case .chamberLight(let on) = self {
+            let light: [String: Any] = [
+                "sequence_id": sequence, "command": name, "led_node": "chamber_light",
+                "led_mode": on ? "on" : "off", "led_on_time": 500, "led_off_time": 500,
+                "loop_times": 0, "interval_time": 0
+            ]
+            return try! JSONSerialization.data(withJSONObject: ["system": light], options: [.sortedKeys])
+        }
         var print: [String: Any] = ["sequence_id": sequence, "command": name, "param": ""]
         if case .projectFile(let fileName, let plate) = self {
             let stem = fileName.hasSuffix(".gcode.3mf") ? String(fileName.dropLast(10)) : fileName

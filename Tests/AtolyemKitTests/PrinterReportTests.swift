@@ -90,6 +90,16 @@ final class PrinterReportTests: XCTestCase {
         XCTAssertEqual(merged.vt_tray?.tray_color, "C0C0C0FF")
     }
 
+    func testChamberLightFollowsOnlyItsOwnReports() throws {
+        var report = try XCTUnwrap(filter(#"{"print":{"lights_report":[{"node":"work_light","mode":"on"},{"node":"chamber_light","mode":"off"}]}}"#))
+        XCTAssertEqual(report.chamberLight, .off)
+        report.merge(try XCTUnwrap(filter(#"{"print":{"lights_report":[{"node":"chamber_light","mode":"on"}]}}"#)))
+        report.merge(try XCTUnwrap(filter(#"{"print":{"lights_report":[{"node":"work_light","mode":"off"}]}}"#)))
+        XCTAssertEqual(report.chamberLight, .on)
+        report.merge(try XCTUnwrap(filter(#"{"print":{"lights_report":[{"node":"chamber_light","mode":"flashing"}]}}"#)))
+        XCTAssertEqual(report.chamberLight, .unknown)
+    }
+
     func testMergeKeepsEarlierFields() throws {
         var merged = try XCTUnwrap(filter(#"{"print":{"gcode_state":"RUNNING","nozzle_temper":219.5}}"#))
         merged.merge(try XCTUnwrap(filter(#"{"print":{"mc_percent":10}}"#)))
