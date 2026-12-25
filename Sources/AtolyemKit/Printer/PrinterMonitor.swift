@@ -81,7 +81,7 @@ public final class PrinterMonitor: @unchecked Sendable {
         }
     }
 
-    /// Komutu gönderir; onay aynı `sequence_id`'li yankıdan ya da `PrinterCommand.confirmingStates`'ten gelir.
+    /// Işık için yeni durum raporu, baskı için komut yankısı veya beklenen durum gerekir.
     /// CONNACK'ten önce komut gitmez; onay gelmezse komut tekrarlanmaz.
     public func send(_ command: PrinterCommand) async throws {
         if case .projectFile(let fileName, let plate) = command {
@@ -108,12 +108,19 @@ public final class PrinterMonitor: @unchecked Sendable {
         pendingAcks.removeValue(forKey: id)?.continuation.resume(with: result)
     }
 
-    /// `{"print":{"command":…,"sequence_id":…,"result":…}}` yankısı bekleyen komutu bitirir; `result` başarı değilse reddedilmiştir.
     private func acknowledgeEcho(_ payload: Data) {
-        guard let print = ((try? JSONSerialization.jsonObject(with: payload)) as? [String: Any])?["print"] as? [String: Any],
-              let id = print["sequence_id"] as? String, let pending = pendingAcks[id], print["command"] as? String == pending.command.name,
-              let result = (print["result"] as? String)?.lowercased() else { return }
-        acknowledge(id, result == "success" ? .success(()) : .failure(PrinterError.commandRejected))
+        guard !pendingAcks.isEmpty, let object = try? JSONSerialization.jsonObject(with: payload) as? [String: Any] else { return }
+        for section in ["print", "system"] {
+            guard let echo = object[section] as? [String: Any],
+                  let id = echo["sequence_id"] as? String, let pending = pendingAcks[id],
+                  echo["command"] as? String == pending.command.name,
+                  let result = (echo["result"] as? String)?.lowercased() else { continue }
+            if case .chamberLight = pending.command {
+                if section == "system", result != "success" { acknowledge(id, .failure(PrinterError.commandRejected)) }
+            } else if section == "print" {
+                acknowledge(id, result == "success" ? .success(()) : .failure(PrinterError.commandRejected))
+            }
+        }
     }
 
     // MARK: - Bağlantı
@@ -152,6 +159,7 @@ public final class PrinterMonitor: @unchecked Sendable {
     }
 
     private func teardown() {
+        state.data.chamberLight = nil
         generation += 1
         for id in pendingAcks.keys { acknowledge(id, .failure(PrinterError.unreachable)) }
         timer?.cancel()
@@ -282,6 +290,11 @@ public final class PrinterMonitor: @unchecked Sendable {
         acknowledgeEcho(payload)
         guard let delta else { return }
         state.data.merge(delta)
+        if let light = delta.chamberLight, light != .unknown {
+            for (id, pending) in pendingAcks where pending.command == .chamberLight(on: light == .on) {
+                acknowledge(id, .success(()))
+            }
+        }
         if let current = delta.gcode_state {
             for (id, pending) in pendingAcks where pending.command.confirmingStates.contains(current) { acknowledge(id, .success(())) }
         }

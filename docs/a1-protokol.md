@@ -5,6 +5,15 @@ Bambu Lab A1 (Developer Mode ve LAN-only açık, AMS yok) üzerinde ölçülen d
 [OpenBambuAPI](https://github.com/Doridian/OpenBambuAPI) belgelerindedir; Bambu resmi bir LAN API'si yayımlamaz ve
 bir firmware güncellemesi bu değerleri değiştirebilir.
 
+## Işık komutunun kaynağı
+
+[OpenBambuAPI](https://github.com/Doridian/OpenBambuAPI/blob/main/mqtt.md#systemledctrl) ve
+[ha-bambulab](https://github.com/greghesp/ha-bambulab/blob/main/custom_components/bambu_lab/pybambu/commands.py)
+(MIT) temel alınmıştır. `system.ledctrl` yalnız `chamber_light` için `on` veya `off` gönderir.
+Başarılı yankı tek başına yeterli değildir. Yeni `print.lights_report` içinde aynı ışığın hedef modu aranır.
+
+## Cihaz ölçümleri
+
 | Konu | Ölçüm |
 |---|---|
 | Sertifika | 8883, 990 ve 6000 aynı yaprak sertifikayı verir. Yaprak CN = seri numarası, issuer `C=CN, O=BBL Technologies Co., Ltd, CN=BBL CA`. Cihaz zincirde öz-imzalı BBL CA'yı da gönderir; bu kök Bambu Studio 02.08'in `Resources/cert/printer.cer` dosyasındaki BBL CA ile bayt bayt aynıdır (SHA-256 `030bca81…e4d840`) ve yaprak ona karşı doğrulanır. BBL CA 1 Nisan 2032'de, yaprak 2036'da sona erer. |
