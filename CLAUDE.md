@@ -47,10 +47,10 @@ commit/push/PR ve kurulu uygulamanın yenilenmesi kuralları uygulama reposunun 
   seri numarası değilse eşleme reddedilir. Kökler Bambu Studio'nun `printer.cer`'inden alınır; değişirse
   `docs/a1-protokol.md` güncellenir. İstemci
   yalnız `device/<seri>/report`'a abone olur. Mesaj sınırı 1 MB.
-- Yazıcıya giden komutlar kapalı `PrinterCommand` enum'udur. Baskı komutlarına ek olarak yalnız A1'in kendi ışığı elle açılıp kapatılabilir.
+- Yazıcıya giden komutlar kapalı `PrinterCommand` enum'udur. Baskı komutlarına ek olarak yalnız A1'in kendi ışığı elle açılıp kapatılabilir. Tek otomasyon istisnası, varsayılanı açık olan Otomatik aydınlatma seçiliyken baskı kamerası açıkken gece veya yerel görüntü karanlıksa ışığı açmak ve baskı bitince yalnız bu şekilde açıldığı onaylanan ışığı kapatmaktır. Önceden açık ışık korunur, elle müdahale o baskı için otomasyonu durdurur.
   `MQTTPacket.publish` yalnız onu `device/<seri>/request`'e kodlar. Tek ek PUBLISH, abonelikten sonra bir kez giden
   ve yazıcıda hiçbir şeyi değiştirmeyen tam durum isteğidir (`MQTTPacket.pushAll`). Genel amaçlı publish, G-code, sıcaklık, fan,
-  otomatik ışık ve firmware komutu eklenmez; küme `PrinterCommandTests`'te sabitlenir. `PrinterMonitor.send` CONNACK'ten
+  başka ışık otomasyonu ve firmware komutu eklenmez; küme `PrinterCommandTests`'te sabitlenir. `PrinterMonitor.send` CONNACK'ten
   önce komut göndermez. A1 PUBACK göndermediği için komut QoS 0'dır; onay aynı `sequence_id`'li yankıdan ya da
   beklenen baskı durumundan okunur. Işık için hedefi bildiren yeni rapor gerekir. Onay gelmezse komut tekrarlanmaz.
 - Dosya aktarımı `PrinterFileTransfer` arkasındadır (`FTPSClient`: implicit TLS 990, kullanıcı `bblp`, aynı pin
