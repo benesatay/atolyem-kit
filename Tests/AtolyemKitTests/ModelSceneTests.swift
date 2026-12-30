@@ -33,7 +33,7 @@ final class ModelSceneTests: XCTestCase {
         <config><object id="2"><metadata key="name" value="govde"/><metadata key="extruder" value="2"/>\
         <part id="1"><metadata key="name" value="govde parca"/></part></object>\
         <object id="4"><metadata key="name" value="kapak"/><metadata key="extruder" value="0"/>\
-        <part id="1"><metadata key="name" value="alt"/></part><part id="7"><metadata key="name" value="ust"/>\
+        <part id="1"><metadata key="name" value="alt"/></part><part id="7" subtype="support_enforcer"><metadata key="name" value="ust"/>\
         <metadata key="extruder" value="2"/></part></object>\(plates)</config>
         """
         let project = try JSONSerialization.data(withJSONObject: ["printable_area": ["0x0", "200x0", "200x180", "0x180"],
@@ -59,6 +59,7 @@ final class ModelSceneTests: XCTestCase {
         let first = scene.plates[0].parts
         XCTAssertEqual(first.map(\.name), ["govde parca", "alt", "ust"])
         XCTAssertEqual(first.map(\.slot), [2, 1, 2])
+        XCTAssertEqual(first.map(\.isModelVolume), [true, true, false])
         XCTAssertEqual(first[0].vertices, [SIMD3(100, 90, 0), SIMD3(110, 90, 0), SIMD3(100, 95, 2)])
         XCTAssertEqual(first[1].vertices, [SIMD3(25, 30, 0), SIMD3(25, 40, 0), SIMD3(20, 30, 2)], "bileşen dönüşümü öğeninkinden önce")
         XCTAssertEqual(first[2].vertices[1], SIMD3(30, 30, 3))
@@ -93,6 +94,16 @@ final class ModelSceneTests: XCTestCase {
         XCTAssertEqual(part.name, "Nesne 3")
         XCTAssertEqual(part.vertices, [SIMD3(118, 108, 0), SIMD3(138, 108, 0), SIMD3(128, 148, 20)])
         XCTAssertNil(scene.color(slot: 1))
+    }
+
+    func testPlainSupportMeshIsMarkedAfterPlacement() throws {
+        let model = """
+        <model><resources><object id="3" type="solidsupport">\(Self.triangle)</object></resources>
+        <build><item objectid="3"/></build></model>
+        """
+        let scene = try ThreeMF.modelScene(try Fixture.zip(["3D/3dmodel.model": model], suffix: ".3mf"))
+        let part = try XCTUnwrap(scene.plates.first?.parts.first)
+        XCTAssertFalse(part.isModelVolume)
     }
 
     func testSlicedExportWithoutMeshHasNoPlates() throws {

@@ -36,6 +36,8 @@ Uygulamanın kararları uygulama reposunun memory bank'indeki `model-preview.md`
   Koordinatlar tablanın köşesine göre döner. `model_settings.config`'i olmayan düz 3MF tablanın ortasına ve yüzeyine oturtulur.
 - Filament yuvası parçanın `extruder`'ı, yoksa nesneninki, o da yoksa (ya da 0 ise) 1'dir; renkler `project_settings.config`
   `filament_colour`'dan. Yüzey boyaması (`paint_color`) okunmaz; boyalı parça tek renk görünür.
+- Ölçüm için `ModelScene.Part.isModelVolume`, 3MF destek türlerini ve Studio'nun `normal_part` dışındaki yardımcı hacim
+  türlerini ayırır. Tür bilgisi olmayan eski parçalar model hacmi sayılır. Bu işaret çizilen geometriyi değiştirmez.
 - Studio arayüzünden dışa aktarılan ve yazıcıdan indirilen dilimlenmiş dosyanın `<resources>`'ı boştur, sahne tablasızdır; ajanın
   hazırladığı `.gcode.3mf` ağları taşır.
 - `ModelSceneTests` yerleşimi, dönüşüm sırasını, yuva/renk seçimini, düz 3MF'i ve ağsız dosyayı sabitler.

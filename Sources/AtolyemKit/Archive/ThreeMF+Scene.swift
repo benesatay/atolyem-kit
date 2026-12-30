@@ -34,8 +34,9 @@ extension ThreeMF {
                 let part = settings?.parts[PartKey(object: item.objectID, part: piece.part)]
                 let slot = [part?.extruder, object?.extruder].compactMap { $0 }.first { $0 > 0 } ?? 1
                 let name = part?.name ?? object?.name ?? "Nesne \(item.objectID)"
+                let isModelVolume = piece.isModelVolume && (part?.isModelVolume ?? true)
                 parts[plate, default: []].append(ModelScene.Part(name: name, slot: slot, vertices: piece.vertices.map { $0 - origin },
-                                                                 indices: piece.indices))
+                                                                 indices: piece.indices, isModelVolume: isModelVolume))
             }
         }
         if settings == nil, let loose = parts[1] { parts[1] = placeOnBed(loose, bed: bed) }
@@ -71,7 +72,10 @@ extension ThreeMF {
         let low = all.reduce(first) { pointwiseMin($0, $1) }, high = all.reduce(first) { pointwiseMax($0, $1) }
         let center = (low + high) / 2
         let shift = SIMD3<Float>(bed.x / 2 - center.x, bed.y / 2 - center.y, -low.z)
-        return parts.map { ModelScene.Part(name: $0.name, slot: $0.slot, vertices: $0.vertices.map { $0 + shift }, indices: $0.indices) }
+        return parts.map {
+            ModelScene.Part(name: $0.name, slot: $0.slot, vertices: $0.vertices.map { $0 + shift },
+                            indices: $0.indices, isModelVolume: $0.isModelVolume)
+        }
     }
 }
 
@@ -147,6 +151,7 @@ struct MeshPiece {
     let part: Int
     let vertices: [SIMD3<Float>]
     let indices: [UInt32]
+    let isModelVolume: Bool
 }
 
 private struct ModelFile {
@@ -159,6 +164,7 @@ private struct ModelFile {
     var meshes: [Int: (vertices: [SIMD3<Double>], indices: [UInt32])] = [:]
     var components: [Int: [Component]] = [:]
     var items: [(objectID: Int, transform: ModelTransform)] = []
+    var supportObjects: Set<Int> = []
 
     init(_ data: Data) throws {
         var unit = 1.0, object: Int?, inBuild = false
@@ -178,6 +184,9 @@ private struct ModelFile {
                 indices += [UInt32(a), UInt32(b), UInt32(c)]
             } else if tag.is("object") {
                 object = tag.int("id")
+                if let object, let type = tag.string("type"), type == "support" || type == "solidsupport" {
+                    supportObjects.insert(object)
+                }
             } else if tag.is("mesh") {
                 vertices = []; indices = []
             } else if tag.is("component"), let object, let id = tag.int("objectid") {
@@ -228,17 +237,19 @@ private struct MeshFiles {
         return file
     }
 
-    mutating func collect(_ path: String, _ objectID: Int, transform: ModelTransform, part: Int?, depth: Int,
+    mutating func collect(_ path: String, _ objectID: Int, transform: ModelTransform, part: Int?, depth: Int, isModelVolume: Bool = true,
                           into pieces: inout [MeshPiece], triangles: inout Int) throws {
         guard depth < 16, let file = try file(path) else { return }
+        let isModelVolume = isModelVolume && !file.supportObjects.contains(objectID)
         if let mesh = file.meshes[objectID] {
             triangles += mesh.indices.count / 3
             guard triangles <= ThreeMF.maxSceneTriangles else { throw ArchiveError("Model önizleme için çok büyük (8 milyon üçgenden fazla).") }
-            pieces.append(MeshPiece(part: part ?? objectID, vertices: mesh.vertices.map(transform.apply), indices: mesh.indices))
+            pieces.append(MeshPiece(part: part ?? objectID, vertices: mesh.vertices.map(transform.apply), indices: mesh.indices,
+                                    isModelVolume: isModelVolume))
         }
         for component in file.components[objectID] ?? [] {
             try collect(component.path ?? path, component.objectID, transform: component.transform.then(transform), part: part ?? component.objectID,
-                        depth: depth + 1, into: &pieces, triangles: &triangles)
+                        depth: depth + 1, isModelVolume: isModelVolume, into: &pieces, triangles: &triangles)
         }
     }
 }
@@ -255,6 +266,7 @@ private final class SceneSettings: NSObject, XMLParserDelegate {
     struct Entry {
         var name: String?
         var extruder: Int?
+        var isModelVolume = true
     }
 
     private(set) var objects: [Int: Entry] = [:]
@@ -280,7 +292,10 @@ private final class SceneSettings: NSObject, XMLParserDelegate {
         defer { stack.append(element) }
         switch (stack.last, element) {
         case ("config", "object"): object = attributes["id"].flatMap(Int.init).map { ($0, Entry()) }
-        case ("object", "part"): part = attributes["id"].flatMap(Int.init).map { ($0, Entry()) }
+        case ("object", "part"):
+            part = attributes["id"].flatMap(Int.init).map {
+                ($0, Entry(isModelVolume: attributes["subtype"].map { $0 == "normal_part" } ?? true))
+            }
         case ("object", "metadata"): Self.apply(attributes, to: &object)
         case ("part", "metadata"): Self.apply(attributes, to: &part)
         case ("config", "plate"): plate = (nil, [])
