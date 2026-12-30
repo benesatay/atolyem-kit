@@ -10,12 +10,14 @@ public struct ModelScene: Sendable, Equatable {
         public let vertices: [SIMD3<Float>]
         /// Üçgen başına üç köşe indeksi.
         public let indices: [UInt32]
+        public let isModelVolume: Bool
 
-        public init(name: String, slot: Int, vertices: [SIMD3<Float>], indices: [UInt32]) {
+        public init(name: String, slot: Int, vertices: [SIMD3<Float>], indices: [UInt32], isModelVolume: Bool = true) {
             self.name = name
             self.slot = slot
             self.vertices = vertices
             self.indices = indices
+            self.isModelVolume = isModelVolume
         }
 
         public var triangleCount: Int { indices.count / 3 }
